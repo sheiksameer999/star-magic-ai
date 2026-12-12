@@ -1,489 +1,109 @@
 <!DOCTYPE html>
 <html lang="te">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#100923">
 <title>STAR MAGIC AI</title>
-
 <style>
-*{box-sizing:border-box}
+:root{--bg:#0c0718;--panel:#1a1230;--line:#493568;--text:#f7f2ff;--muted:#c6b9dc;--purple:#9868ff}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#24113f,#100923 55%,#090611);color:var(--text);font-family:Arial,"Noto Sans Telugu",sans-serif;line-height:1.55}
+main{max-width:950px;margin:auto}header{text-align:center;padding:20px 8px}.logo{font-size:clamp(28px,6vw,42px);font-weight:800;color:#e8d9ff;text-shadow:0 0 22px #9563ff70}.muted,.hint,footer{font-size:13px;color:var(--muted)}
+.panel{background:linear-gradient(145deg,#211638,#171027);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0003}h2{font-size:20px;margin:0 0 12px;color:#eadfff}label{display:block;margin:12px 0 6px;font-weight:600}
+input:not([type=checkbox]),textarea,select{width:100%;padding:12px;border:1px solid #614a80;border-radius:11px;background:#100a1d;color:white;font:inherit;font-size:16px}textarea{min-height:100px;resize:vertical}input[type=checkbox]{accent-color:var(--purple);width:18px;height:18px;vertical-align:middle}
+button{border:0;border-radius:11px;padding:12px 16px;margin:5px 4px 5px 0;background:linear-gradient(120deg,#8957ef,#ad62df);color:white;font-size:15px;font-weight:700;cursor:pointer}.secondary{background:#493264}.blue{background:#245ca8}.green{background:#167b61}.danger{background:#963d59}
+button:focus-visible{outline:3px solid #9dc8ff;outline-offset:3px}.preview{display:none;max-width:100%;max-height:340px;object-fit:contain;border-radius:13px;margin-top:12px;border:1px solid var(--line)}
+.scene{background:#130d22;border:1px solid #584071;border-radius:14px;padding:14px;margin:12px 0}.scene-head,.dialogue-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.scene-title{font-weight:800;color:#d9c5ff}.dialogue{border:1px solid #46325e;background:#1c1430;border-radius:12px;padding:12px;margin:10px 0}.dialogue-head strong{color:#f1dfff}
+.status{min-height:24px;color:#d9c5ff;margin-top:10px}.notice{border-left:4px solid #e5b85c;background:#30243a;padding:12px;border-radius:8px;color:#f7e8c5}.sub-preview{white-space:pre-wrap;background:#090611;border:1px dashed #71539a;border-radius:12px;padding:14px;text-align:center;min-height:54px}
+@media(max-width:600px){body{padding:9px}.panel{padding:13px}button{max-width:100%}}
+</style></head>
+<body><main>
+<header><div class="logo">✨ STAR MAGIC AI ✨</div><p>మీ ఫోటో… మీ కథ… మీ ఊహకు కొత్త రూపం!</p><p class="muted">తెలుగు కథలు • సీన్ ఎడిటర్ • పాత్రల డైలాగ్‌లు • వాయిస్ ప్రివ్యూ</p></header>
 
-body{
- margin:0;
- padding:16px;
- background:#100923;
- color:white;
- font-family:Arial,sans-serif;
-}
+<section class="panel"><h2>1. మీ ఫోటో</h2><label for="photo">రిఫరెన్స్ ఫోటో ఎంచుకోండి</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="ఎంచుకున్న ఫోటో ప్రివ్యూ"><p class="hint">ఈ ప్రోటోటైప్‌లో ఫోటో మీ బ్రౌజర్‌లో మాత్రమే ప్రివ్యూ అవుతుంది. సర్వర్‌కు అప్‌లోడ్ కాదు.</p></section>
 
-main{
- max-width:760px;
- margin:auto;
-}
+<section class="panel"><h2>2. మీ కథ</h2><label for="story">కథ / స్క్రిప్ట్ తెలుగులో రాయండి</label><textarea id="story" placeholder="సీన్ 1:&#10;చిలకమ్మ: నమస్కారం! ఎలా ఉన్నారు?&#10;టింగు రాజు: నేను బాగున్నాను!&#10;&#10;సీన్ 2:&#10;చిలకమ్మ: ఈరోజు ఎక్కడికి వెళ్దాం?"></textarea><p class="hint">సీన్ శీర్షికను కొత్త లైన్‌లో “సీన్ 1:” అని రాయండి. డైలాగ్‌లను “చిలకమ్మ:” లేదా “టింగు రాజు:” అని మొదలుపెట్టండి.</p><button id="splitBtn">కథను సీన్లుగా విభజించు</button><button id="saveBtn" class="secondary">ప్రాజెక్ట్‌ను సేవ్ చేయి</button></section>
 
-header{
- text-align:center;
- padding:18px 0;
-}
+<section class="panel"><h2>3. వీడియో సెట్టింగులు</h2><div><label for="mode">తయారీ విధానం</label><select id="mode"><option value="auto">ఆటోమేటిక్ మోడ్</option><option value="custom">కస్టమ్ మోడ్</option></select><label for="format">వీడియో పరిమాణం</label><select id="format"><option value="9:16">9:16 — Shorts / Reels</option><option value="16:9">16:9 — Landscape</option></select><label for="defaultVoice">డిఫాల్ట్ వాయిస్ శైలి</label><select id="defaultVoice"><option value="friendly">స్నేహపూర్వకంగా</option><option value="soft">మృదువుగా</option><option value="excited">ఉత్సాహంగా</option><option value="serious">గంభీరంగా</option></select><label for="rate">మాట్లాడే వేగం</label><select id="rate"><option value="0.85">నెమ్మదిగా</option><option value="1" selected>సాధారణం</option><option value="1.1">కొంచెం వేగంగా</option></select></div><label><input id="subtitles" type="checkbox" checked> తెలుగు సబ్‌టైటిల్స్ కావాలి</label><label><input id="music" type="checkbox" checked> నేపథ్య సంగీతం కావాలి (ప్రస్తుతం ఎంపిక మాత్రమే)</label></section>
 
-h1{color:#d9c5ff}
+<section class="panel"><h2>4. సీన్ ఎడిటర్</h2><p class="hint">ప్రతి సీన్‌లో ఒకటి లేదా ఎక్కువ పాత్రల డైలాగ్‌లు జోడించండి. ప్రతి డైలాగ్‌కు పాత్ర, వాయిస్ శైలి ఎంచుకోండి.</p><div id="scenes"></div><button id="addSceneBtn" class="secondary">＋ మరో సీన్ జోడించు</button><button id="speakAllBtn" class="blue">అన్ని డైలాగ్‌లు వినండి 🔊</button><button id="stopBtn" class="danger">వాయిస్ ఆపండి ■</button><p id="status" class="status" aria-live="polite"></p></section>
 
-.panel{
- background:#21133b;
- border:1px solid #49316b;
- border-radius:16px;
- padding:16px;
- margin:14px 0;
-}
+<section class="panel"><h2>5. సబ్‌టైటిల్స్ ప్రివ్యూ</h2><p class="hint">ఎంచుకున్న డైలాగ్ నమూనా మాత్రమే. వీడియోలో సబ్‌టైటిల్స్ ఇంకా జోడించబడవు.</p><div id="subtitlePreview" class="sub-preview">మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి.</div></section>
 
-label{
- display:block;
- margin:14px 0 7px;
-}
-
-input:not([type=checkbox]),
-textarea,select{
- width:100%;
- padding:12px;
- border-radius:10px;
- border:1px solid #665083;
- background:#140c25;
- color:white;
- font-size:16px;
-}
-
-textarea{
- min-height:110px;
- resize:vertical;
-}
-
-button{
- border:0;
- border-radius:10px;
- padding:13px 15px;
- margin:5px 3px;
- background:#8957ff;
- color:white;
- font-size:15px;
- cursor:pointer;
- transition:background .15s,transform .15s,box-shadow .15s;
- touch-action:manipulation;
-}
-
-button:active{
- transform:translateY(2px);
- box-shadow:inset 0 3px 6px #0008;
-}
-
-button:focus-visible{
- outline:3px solid #93c5fd;
- outline-offset:2px;
-}
-
-.primary{
- background:#174ea6;
-}
-
-.primary:hover{background:#1e40af}
-.primary:active{background:#102f68}
-
-.secondary{background:#493264}
-.stop{background:#a43d62}
-
-#photoPreview{
- display:none;
- max-width:100%;
- max-height:300px;
- margin-top:12px;
- border-radius:12px;
-}
-
-.scene{
- background:#180e2a;
- border:1px solid #60447f;
- border-radius:12px;
- padding:12px;
- margin:12px 0;
-}
-
-.scene textarea{min-height:120px}
-
-.small,footer{
- color:#c9bddf;
- font-size:14px;
- line-height:1.7;
-}
-
-.status{
- color:#d8c6ff;
- min-height:24px;
-}
-
-input[type=checkbox]{
- width:auto;
- margin-right:8px;
-}
-
-@media(max-width:600px){
- body{padding:10px}
- .panel{padding:13px}
- button{max-width:100%}
- .scene button{margin:6px 2px}
-}
-</style>
-</head>
-
-<body>
-<main>
-
-<header>
-<h1>✨ STAR MAGIC AI ✨</h1>
-<p>మీ ఫోటోతో మీ కథను సీన్లుగా సిద్ధం చేసుకోండి</p>
-<p class="small">తెలుగు కథలు • సీన్లు • వాయిస్ పరీక్ష</p>
-</header>
-
-<section class="panel">
-<h2>1. మీ ఫోటో</h2>
-<label for="photo">ఫోటోను ఎంచుకోండి</label>
-<input id="photo" type="file" accept="image/*">
-<img id="photoPreview" alt="మీ ఫోటో ప్రివ్యూ">
-<p class="small">ఫోటో ప్రివ్యూ ఈ పేజీలోనే కనిపిస్తుంది.</p>
-</section>
-
-<section class="panel">
-<h2>2. మీ కథ</h2>
-<label for="story">తెలుగులో మీ కథను రాయండి</label>
-<textarea id="story" placeholder="సీన్ 1:
-మీ మొదటి సీన్ మాటలు...
-
-సీన్ 2:
-మీ రెండవ సీన్ మాటలు..."></textarea>
-
-<button id="splitBtn" class="primary">కథను సీన్లుగా విభజించు</button>
-<button id="saveBtn" class="primary">ప్రాజెక్ట్‌ను సేవ్ చేయి</button>
-</section>
-
-<section class="panel">
-<h2>3. వీడియో సెట్టింగులు</h2>
-
-<label for="mode">తయారీ విధానం</label>
-<select id="mode">
-<option value="auto">ఆటోమేటిక్ మోడ్</option>
-<option value="custom">కస్టమ్ మోడ్</option>
-</select>
-
-<label for="format">వీడియో పరిమాణం</label>
-<select id="format">
-<option value="9:16">9:16 — యూట్యూబ్ షార్ట్స్ / రీల్స్</option>
-<option value="16:9">16:9 — సాధారణ వీడియో</option>
-</select>
-
-<label for="character">క్యారెక్టర్</label>
-<select id="character">
-<option>చిలకమ్మా</option>
-<option>టింగు రాజు</option>
-<option>కొత్త క్యారెక్టర్</option>
-</select>
-
-<label for="voiceStyle">వాయిస్ శైలి</label>
-<select id="voiceStyle">
-<option value="friendly">స్నేహపూర్వకంగా</option>
-<option value="soft">మృదువుగా</option>
-<option value="excited">ఉత్సాహంగా</option>
-<option value="serious">గంభీరంగా</option>
-</select>
-
-<label><input id="subtitles" type="checkbox" checked> తెలుగు సబ్‌టైటిల్స్ కావాలి</label>
-<label><input id="music" type="checkbox" checked> నేపథ్య సంగీతం కావాలి</label>
-</section>
-
-<section class="panel">
-<h2>4. మీ సీన్లు</h2>
-<div id="scenes"></div>
-
-<button id="addSceneBtn" class="secondary">+ సీన్ జోడించు</button>
-<button id="speakAllBtn" class="primary">అన్ని సీన్లు వినండి 🔊</button>
-<button id="stopBtn" class="stop">వాయిస్ ఆపండి ■</button>
-
-<p id="status" class="status" aria-live="polite"></p>
-</section>
-
-<section class="panel">
-<h2>5. పరీక్ష</h2>
-<p>ఈ బటన్ సెట్టింగులను మాత్రమే పరీక్షిస్తుంది. నిజమైన వీడియో తయారు చేయదు.</p>
-<button id="testBtn" class="primary">సెట్టింగులను పరీక్షించు</button>
-<p id="testResult" class="status"></p>
-</section>
-
-<footer>
-<strong>గమనిక:</strong>
-ఇది నమూనా మాత్రమే. నిజమైన AI వీడియో తయారీ, క్యారెక్టర్ కదలికలు,
-నేపథ్య సంగీతం మరియు వీడియో ఫైల్ తయారీ ఇంకా అనుసంధానం కాలేదు.
-తెలుగు వాయిస్ మీ పరికరంలోని వాయిస్ సదుపాయంపై ఆధారపడి ఉంటుంది.
-ప్రాజెక్ట్ వివరాలు ఈ బ్రౌజర్‌లో సేవ్ అవుతాయి.
-</footer>
-
+<section class="panel"><h2>6. ప్రాజెక్ట్ పరీక్ష</h2><button id="testBtn" class="green">ప్రాజెక్ట్ సెట్టింగులు పరీక్షించు</button><p id="testResult" class="status" aria-live="polite"></p><div class="notice"><strong>ముఖ్యమైన గమనిక:</strong> ఇది పనిచేసే UI ప్రోటోటైప్ మాత్రమే. ఫోటో నుంచి AI వీడియో తయారీ, ముఖం స్థిరత్వం, నిజమైన lip-sync, ప్రత్యేక AI తెలుగు వాయిస్, సంగీతం కలపడం, MP4 ఎగుమతి ఇంకా కనెక్ట్ కాలేదు. వీటికి backend మరియు AI సేవ/API అవసరం.</div></section>
+<footer><p><strong>STAR MAGIC AI</strong> — Prototype build</p><p>ప్రాజెక్ట్ వివరాలు ఈ బ్రౌజర్‌లో సేవ్ అవుతాయి. పబ్లిక్ పరికరంలో వ్యక్తిగత ఫోటోలు లేదా కథలు ఉంచవద్దు.</p></footer>
 </main>
-
 <script>
 "use strict";
-
-const $ = id => document.getElementById(id);
-const STORAGE_KEY = "starMagicAIProject_v2";
-
-function addScene(text=""){
- const box = document.createElement("div");
- box.className = "scene";
-
- const label = document.createElement("label");
- label.textContent = "సీన్";
-
- const area = document.createElement("textarea");
- area.className = "sceneText";
- area.placeholder = "ఈ సీన్ మాటలను ఇక్కడ రాయండి";
- area.value = text;
-
- const listen = document.createElement("button");
- listen.textContent = "ఈ సీన్ వినండి 🔊";
- listen.onclick = () => speak(area.value);
-
- const remove = document.createElement("button");
- remove.textContent = "సీన్ తొలగించు";
- remove.className = "secondary";
- remove.onclick = () => {
-  box.remove();
-  numberScenes();
- };
-
- box.append(label,area,listen,remove);
- $("scenes").appendChild(box);
- numberScenes();
+const $=id=>document.getElementById(id),KEY="starMagicAIProject_v3";
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function sceneList(){return [...document.querySelectorAll(".scene")]}
+function renumber(){sceneList().forEach((s,i)=>s.querySelector(".scene-title").textContent="సీన్ "+(i+1))}
+function addDialogue(scene,d={}){
+ const card=el("div","dialogue"),head=el("div","dialogue-head"),strong=el("strong","","పాత్ర డైలాగ్"),del=el("button","danger","డైలాగ్ తొలగించు");
+ del.type="button";del.onclick=()=>{card.remove();subtitle()};
+ head.append(strong,del);
+ const sl=el("label","","పాత్ర పేరు"),speaker=el("select");
+ [["చిలకమ్మ","చిలకమ్మ"],["టింగు రాజు","టింగు రాజు"],["ఇతర పాత్ర","ఇతర పాత్ర"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;speaker.append(o)});
+ speaker.value=d.speaker||"చిలకమ్మ";
+ const custom=el("input");custom.placeholder="ఇతర పాత్ర పేరు";custom.value=d.custom||"";custom.style.display=speaker.value==="ఇతర పాత్ర"?"block":"none";
+ speaker.onchange=()=>custom.style.display=speaker.value==="ఇతర పాత్ర"?"block":"none";
+ const tl=el("label","","డైలాగ్"),area=el("textarea");area.className="dialogue-text";area.placeholder="ఈ పాత్ర మాట్లాడే మాటలు ఇక్కడ రాయండి";area.value=d.text||"";
+ area.addEventListener("input",subtitle);
+ const vl=el("label","","వాయిస్ శైలి"),voice=el("select");
+ [["friendly","స్నేహపూర్వకంగా"],["soft","మృదువుగా"],["excited","ఉత్సాహంగా"],["serious","గంభీరంగా"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;voice.append(o)});
+ voice.value=d.style||$("defaultVoice").value||"friendly";
+ const play=el("button","blue","ఈ డైలాగ్ వినండి 🔊");play.type="button";play.onclick=()=>speak(area.value,voice.value);
+ card.append(head,sl,speaker,custom,tl,area,vl,voice,play);scene.querySelector(".dialogues").append(card);subtitle();
 }
-
-function numberScenes(){
- document.querySelectorAll(".scene").forEach((box,i)=>{
-  box.querySelector("label").textContent = "సీన్ " + (i+1);
- });
+function addScene(data={}){
+ const s=el("div","scene"),head=el("div","scene-head"),title=el("span","scene-title","సీన్"),actions=el("div"),add=el("button","secondary","＋ పాత్ర డైలాగ్"),del=el("button","danger","సీన్ తొలగించు"),list=el("div");
+ list.className="dialogues";add.type=del.type="button";add.onclick=()=>addDialogue(s);del.onclick=()=>{s.remove();renumber();subtitle()};
+ actions.append(add,del);head.append(title,actions);s.append(head,list);$("scenes").append(s);
+ (data.dialogues&&data.dialogues.length?data.dialogues:[{}]).forEach(d=>addDialogue(s,d));renumber();
 }
-
-/* కథను పూర్తి సీన్లుగా విభజించడం */
-function splitStory(){
- const story = $("story").value.trim();
-
- if(!story){
-  $("status").textContent = "ముందుగా మీ కథను రాయండి.";
-  return;
+function parseStory(){
+ const raw=$("story").value.trim();if(!raw){$("status").textContent="ముందుగా కథ రాయండి.";return}
+ const lines=raw.replace(/\r\n?/g,"\n").split("\n"),groups=[];let current=[];
+ const flush=()=>{if(current.length)groups.push(current);current=[]};
+ const head=/^\s*సీన్\s*\d+\s*[:：-]?\s*$/i,who=/^\s*(చిలకమ్మా?|టింగు\s*రాజు|ఇతర\s*పాత్ర)\s*[:：-]\s*(.*)$/;
+ for(const line of lines){const t=line.trim();if(!t)continue;if(head.test(t)){flush();continue}
+  const m=t.match(who);if(m){let name=m[1].replace(/\s/g,"");if(name==="చిలకమ్మా")name="చిలకమ్మ";if(name==="టింగురాజు")name="టింగు రాజు";current.push({speaker:name,text:m[2],style:"friendly"})}
+  else if(current.length)current[current.length-1].text+="\n"+t;else current.push({speaker:"చిలకమ్మ",text:t,style:"friendly"});
  }
-
- const normalized = story.replace(/\r\n?/g,"\n");
-
- const headingPattern = /^\s*సీన్\s*\d+\s*[:：-]\s*/gm;
- const headings = [...normalized.matchAll(headingPattern)];
-
- let parts = [];
-
- if(headings.length){
-  for(let i=0;i<headings.length;i++){
-   const start = headings[i].index + headings[i][0].length;
-   const end = i+1<headings.length ? headings[i+1].index : normalized.length;
-   const part = normalized.slice(start,end).trim();
-   if(part) parts.push(part);
-  }
- }else{
-  parts = [normalized];
- }
-
- $("scenes").replaceChildren();
-
- parts.forEach(part=>addScene(part));
-
- $("status").textContent =
-  parts.length + " సీన్లు సిద్ధమయ్యాయి.";
+ flush();if(!groups.length)groups.push([{speaker:"చిలకమ్మ",text:raw,style:"friendly"}]);
+ $("scenes").replaceChildren();groups.forEach(ds=>addScene({dialogues:ds}));$("status").textContent=groups.length+" సీన్లు సిద్ధమయ్యాయి. పాత్రల పేర్లు, మాటలు సరిచూడండి.";subtitle();
 }
-
-/* తెలుగు వాయిస్ */
-function makeVoice(text){
- const voice = new SpeechSynthesisUtterance(text);
- voice.lang = "te-IN";
-
- const style = $("voiceStyle").value;
-
- voice.rate =
-  style==="soft" ? 0.85 :
-  style==="excited" ? 1.08 : 0.95;
-
- voice.pitch =
-  style==="excited" ? 1.2 :
-  style==="serious" ? 0.85 : 1;
-
- return voice;
+function allDialogues(){return sceneList().flatMap((s,i)=>[...s.querySelectorAll(".dialogue")].map(c=>{const q=c.querySelectorAll("select"),sp=q[0].value==="ఇతర పాత్ర"?(c.querySelector('input').value.trim()||"ఇతర పాత్ర"):q[0].value;return {scene:i+1,speaker:sp,text:c.querySelector("textarea").value.trim(),style:q[1].value}}))}
+function subtitle(){const first=allDialogues().find(x=>x.text);$("subtitlePreview").textContent=!$("subtitles").checked?"సబ్‌టైటిల్స్ ఆఫ్‌లో ఉన్నాయి.":first?first.speaker+": "+first.text:"మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి."}
+function speak(text,style){
+ if(!text.trim()){$("status").textContent="ముందుగా డైలాగ్ రాయండి.";return}
+ if(!("speechSynthesis"in window)){$("status").textContent="ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="te-IN";
+ const cfg={friendly:[1,1],soft:[.88,1.05],excited:[1.08,1.18],serious:[.92,.88]}[style]||[1,1];
+ u.rate=(Number($("rate").value)||1)*cfg[0];u.pitch=cfg[1];
+ u.onstart=()=>$("status").textContent="వాయిస్ ప్లే అవుతోంది…";u.onend=()=>$("status").textContent="వాయిస్ పూర్తయింది. ఫలితం పరికరంలోని తెలుగు వాయిస్‌పై ఆధారపడి ఉంటుంది.";u.onerror=()=>$("status").textContent="వాయిస్ ప్లే కాలేదు. పరికరంలో తెలుగు వాయిస్ సదుపాయం చూడండి.";
+ speechSynthesis.speak(u);
 }
-
-function speak(text){
- const cleanText = text.trim();
-
- if(!cleanText){
-  $("status").textContent = "ఈ సీన్‌లో మాటలు లేవు.";
-  return;
- }
-
- if(!("speechSynthesis" in window)){
-  $("status").textContent = "ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";
-  return;
- }
-
- speechSynthesis.cancel();
-
- const voice = makeVoice(cleanText);
-
- voice.onstart = () => {
-  $("status").textContent = "వాయిస్ ప్లే అవుతోంది…";
- };
-
- voice.onend = () => {
-  $("status").textContent = "వాయిస్ పూర్తయింది.";
- };
-
- voice.onerror = () => {
-  $("status").textContent = "వాయిస్ ప్లే కాలేదు. పరికరంలో తెలుగు వాయిస్ సదుపాయం చూడండి.";
- };
-
- speechSynthesis.speak(voice);
-}
-
 function speakAll(){
- const lines = [...document.querySelectorAll(".sceneText")]
-  .map(x=>x.value.trim())
-  .filter(Boolean);
-
- if(!lines.length){
-  $("status").textContent = "ముందుగా సీన్లలో మాటలు రాయండి.";
-  return;
- }
-
- if(!("speechSynthesis" in window)){
-  $("status").textContent = "ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";
-  return;
- }
-
- speechSynthesis.cancel();
-
- let i = 0;
-
- function next(){
-  if(i>=lines.length){
-   $("status").textContent = "అన్ని సీన్ల వాయిస్ పూర్తయింది.";
-   return;
-  }
-
-  const voice = makeVoice(lines[i++]);
-  voice.onend = next;
-  voice.onerror = () => {
-   $("status").textContent = "వాయిస్‌లో సమస్య వచ్చింది.";
-  };
-
-  speechSynthesis.speak(voice);
- }
-
- $("status").textContent = "సీన్ల వాయిస్ ప్రారంభమవుతోంది…";
+ const items=allDialogues().filter(x=>x.text);if(!items.length){$("status").textContent="ముందుగా డైలాగ్‌లు రాయండి.";return}
+ if(!("speechSynthesis"in window)){$("status").textContent="ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";return}
+ speechSynthesis.cancel();let i=0;
+ function next(){if(i>=items.length){$("status").textContent="అన్ని డైలాగ్‌ల వాయిస్ పరీక్ష పూర్తయింది.";return}
+  const x=items[i++],u=new SpeechSynthesisUtterance(x.text),cfg={friendly:[1,1],soft:[.88,1.05],excited:[1.08,1.18],serious:[.92,.88]}[x.style]||[1,1];
+  u.lang="te-IN";u.rate=(Number($("rate").value)||1)*cfg[0];u.pitch=cfg[1];$("status").textContent="సీన్ "+x.scene+" — "+x.speaker+" వాయిస్ ప్లే అవుతోంది…";u.onend=next;u.onerror=()=>$("status").textContent="ఒక డైలాగ్ వాయిస్ ప్లే కాలేదు.";speechSynthesis.speak(u)}
  next();
 }
-
-/* ప్రాజెక్ట్ సేవ్ */
-function saveProject(){
- const data = {
-  story:$("story").value,
-  mode:$("mode").value,
-  format:$("format").value,
-  character:$("character").value,
-  voiceStyle:$("voiceStyle").value,
-  subtitles:$("subtitles").checked,
-  music:$("music").checked,
-  scenes:[...document.querySelectorAll(".sceneText")].map(x=>x.value)
- };
-
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
- $("status").textContent = "ప్రాజెక్ట్ ఈ బ్రౌజర్‌లో సేవ్ అయింది.";
- }catch(e){
-  $("status").textContent = "ప్రాజెక్ట్ సేవ్ కాలేదు.";
- }
+function save(){
+ const data={story:$("story").value,mode:$("mode").value,format:$("format").value,defaultVoice:$("defaultVoice").value,rate:$("rate").value,subtitles:$("subtitles").checked,music:$("music").checked,scenes:sceneList().map(s=>({dialogues:[...s.querySelectorAll(".dialogue")].map(c=>{const q=c.querySelectorAll("select");return {speaker:q[0].value,custom:c.querySelector('input').value,text:c.querySelector("textarea").value,style:q[1].value}})}))};
+ try{localStorage.setItem(KEY,JSON.stringify(data));$("status").textContent="ప్రాజెక్ట్ ఈ బ్రౌజర్‌లో సేవ్ అయింది."}catch(e){$("status").textContent="ప్రాజెక్ట్ సేవ్ కాలేదు. బ్రౌజర్ స్టోరేజ్ పరిమితి ఉండవచ్చు."}
 }
-
-/* సేవ్ చేసిన ప్రాజెక్ట్ తెరవడం */
-function loadProject(){
- try{
-  const raw = localStorage.getItem(STORAGE_KEY);
-
-  if(!raw){
-   addScene();
-   return;
-  }
-
-  const data = JSON.parse(raw);
-
-  $("story").value = data.story || "";
-  $("mode").value = data.mode || "auto";
-  $("format").value = data.format || "9:16";
-  $("character").value = data.character || "చిలకమ్మా";
-  $("voiceStyle").value = data.voiceStyle || "friendly";
-  $("subtitles").checked = data.subtitles !== false;
-  $("music").checked = data.music !== false;
-
-  $("scenes").replaceChildren();
-
-  if(Array.isArray(data.scenes) && data.scenes.length){
-   data.scenes.forEach(addScene);
-  }else{
-   addScene();
-  }
-
- }catch(e){
-  addScene();
- }
+function load(){
+ try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d){addScene();return}
+ $("story").value=d.story||"";$("mode").value=d.mode||"auto";$("format").value=d.format||"9:16";$("defaultVoice").value=d.defaultVoice||"friendly";$("rate").value=d.rate||"1";$("subtitles").checked=d.subtitles!==false;$("music").checked=d.music!==false;
+ $("scenes").replaceChildren();(d.scenes&&d.scenes.length?d.scenes:[{}]).forEach(addScene);
+ }catch(e){addScene()}
 }
-
-/* ఫోటో ప్రివ్యూ */
-$("photo").addEventListener("change",e=>{
- const file = e.target.files && e.target.files[0];
-
- if(!file) return;
-
- if(!file.type.startsWith("image/")){
-  $("status").textContent = "ఫోటో ఫైల్‌ను ఎంచుకోండి.";
-  return;
- }
-
- const reader = new FileReader();
-
- reader.onload = () => {
-  $("photoPreview").src = reader.result;
-  $("photoPreview").style.display = "block";
- };
-
- reader.readAsDataURL(file);
-});
-
-/* బటన్లు */
-$("splitBtn").onclick = splitStory;
-$("saveBtn").onclick = saveProject;
-$("addSceneBtn").onclick = () => addScene();
-$("speakAllBtn").onclick = speakAll;
-
-$("stopBtn").onclick = () => {
- if("speechSynthesis" in window) speechSynthesis.cancel();
- $("status").textContent = "వాయిస్ ఆపబడింది.";
-};
-
-$("testBtn").onclick = () => {
- $("testResult").textContent =
-  "సెట్టింగుల పరీక్ష పూర్తయింది. సీన్లు: " +
-  document.querySelectorAll(".scene").length +
-  ". నిజమైన వీడియో తయారు కాలేదు.";
-};
-
-loadProject();
-</script>
-
-</body>
-</html>
+$("photo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){$("status").textContent="దయచేసి ఫోటో ఫైల్ ఎంచుకోండి.";return}const r=new FileReader();r.onload=()=>{$("photoPreview").src=r.result;$("photoPreview").style.display="block"};r.onerror=()=>$("status").textContent="ఫోటో ప్రివ్యూ తెరవలేకపోయింది.";r.readAsDataURL(f)});
+$("splitBtn").onclick=parseStory;$("saveBtn").onclick=save;$("addSceneBtn").onclick=()=>addScene();$("speakAllBtn").onclick=speakAll;$("stopBtn").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("status").textContent="వాయిస్ ఆపబడింది."};$("subtitles").onchange=subtitle;
+$("testBtn").onclick=()=>{$("testResult").textContent="పరీక్ష పూర్తయింది — సీన్లు: "+sceneList().length+" | డైలాగ్‌లు: "+allDialogues().filter(x=>x.text).length+" | ఫార్మాట్: "+$("format").value+". ఇది UI పరీక్ష మాత్రమే; వీడియో తయారు కాలేదు."};
+load();
+</script></body></html>
