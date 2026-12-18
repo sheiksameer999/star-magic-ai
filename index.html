@@ -1,122 +1,41 @@
-<!DOCTYPE html>
-<html lang="te">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#100923">
-<title>STAR MAGIC AI</title>
+<!doctype html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100923"><title>STAR MAGIC AI</title>
 <style>
-:root{--line:#493568;--text:#f7f2ff;--muted:#c6b9dc;--purple:#9868ff}
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#24113f,#100923 55%,#090611);color:var(--text);font-family:Arial,"Noto Sans Telugu",sans-serif;line-height:1.55}
-main{max-width:950px;margin:auto}header{text-align:center;padding:20px 8px}
-.logo{font-size:clamp(28px,6vw,42px);font-weight:800;color:#e8d9ff;text-shadow:0 0 22px #9563ff70}
-.muted,.hint,footer{font-size:13px;color:var(--muted)}
-.panel{background:linear-gradient(145deg,#211638,#171027);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 32px #0003}
-h2{font-size:20px;margin:0 0 12px;color:#eadfff}label{display:block;margin:12px 0 6px;font-weight:600}
-input:not([type=checkbox]),textarea,select{width:100%;padding:12px;border:1px solid #614a80;border-radius:11px;background:#100a1d;color:white;font:inherit;font-size:16px}
-textarea{min-height:100px;resize:vertical}input[type=checkbox]{accent-color:var(--purple);width:18px;height:18px;vertical-align:middle}
-button{border:0;border-radius:11px;padding:12px 16px;margin:5px 4px 5px 0;background:linear-gradient(120deg,#8957ef,#ad62df);color:white;font-size:15px;font-weight:700;cursor:pointer}
-button:focus-visible{outline:3px solid #9dc8ff;outline-offset:3px}
-.secondary{background:#493264}.blue{background:#245ca8}.green{background:#167b61}.danger{background:#963d59}
-.preview{display:none;max-width:100%;max-height:340px;object-fit:contain;border-radius:13px;margin-top:12px;border:1px solid var(--line)}
-.scene{background:#130d22;border:1px solid #584071;border-radius:14px;padding:14px;margin:12px 0}
-.scene-head,.dialogue-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.scene-title{font-weight:800;color:#d9c5ff}.dialogue{border:1px solid #46325e;background:#1c1430;border-radius:12px;padding:12px;margin:10px 0}
-.dialogue-head strong{color:#f1dfff}.status{min-height:24px;color:#d9c5ff;margin-top:10px}
-.notice{border-left:4px solid #e5b85c;background:#30243a;padding:12px;border-radius:8px;color:#f7e8c5}
-.sub-preview{white-space:pre-wrap;background:#090611;border:1px dashed #71539a;border-radius:12px;padding:14px;text-align:center;min-height:54px}
-@media(max-width:600px){body{padding:9px}.panel{padding:13px}button{max-width:100%}}
-</style>
-</head>
-<body><main>
-<header><div class="logo">✨ STAR MAGIC AI ✨</div><p>మీ ఫోటో… మీ కథ… మీ ఊహకు కొత్త రూపం!</p><p class="muted">తెలుగు కథలు • సీన్ ఎడిటర్ • పాత్రల డైలాగ్‌లు • వాయిస్ ప్రివ్యూ</p></header>
-<section class="panel"><h2>1. మీ ఫోటో</h2><label for="photo">రిఫరెన్స్ ఫోటో ఎంచుకోండి</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="ఎంచుకున్న ఫోటో ప్రివ్యూ"><p class="hint">ఈ ప్రోటోటైప్‌లో ఫోటో మీ బ్రౌజర్‌లో మాత్రమే ప్రివ్యూ అవుతుంది. సర్వర్‌కు అప్‌లోడ్ కాదు.</p></section>
-<section class="panel"><h2>2. మీ కథ</h2><label for="story">కథ / స్క్రిప్ట్ తెలుగులో రాయండి</label><textarea id="story" placeholder="సీన్ 1: రైల్వే స్టేషన్&#10;చిలకమ్మ: నమస్కారం! ఎలా ఉన్నారు?&#10;టింగు రాజు: నేను బాగున్నాను!&#10;&#10;సీన్ 2: ప్రయాణం&#10;చిలకమ్మ: ఈరోజు ఎక్కడికి వెళ్దాం?"></textarea><p class="hint">ప్రతి సీన్‌ను “సీన్ 1:” అని కొత్త లైన్‌లో రాయండి. పాత్ర డైలాగ్‌ను “చిలకమ్మ:” లేదా “టింగు రాజు:” అని ప్రారంభించండి.</p><button id="splitBtn" type="button">కథను సీన్లుగా విభజించు</button><button id="saveBtn" class="secondary" type="button">ప్రాజెక్ట్‌ను సేవ్ చేయి</button></section>
-<section class="panel"><h2>3. వీడియో సెట్టింగులు</h2><label for="mode">తయారీ విధానం</label><select id="mode"><option value="auto">ఆటోమేటిక్ మోడ్</option><option value="custom">కస్టమ్ మోడ్</option></select><label for="format">వీడియో పరిమాణం</label><select id="format"><option value="9:16">9:16 — Shorts / Reels</option><option value="16:9">16:9 — Landscape</option></select><label for="defaultVoice">డిఫాల్ట్ వాయిస్ శైలి</label><select id="defaultVoice"><option value="friendly">స్నేహపూర్వకంగా</option><option value="soft">మృదువుగా</option><option value="excited">ఉత్సాహంగా</option><option value="serious">గంభీరంగా</option></select><label for="rate">మాట్లాడే వేగం</label><select id="rate"><option value="0.85">నెమ్మదిగా</option><option value="1" selected>సాధారణం</option><option value="1.1">కొంచెం వేగంగా</option></select><label><input id="subtitles" type="checkbox" checked> తెలుగు సబ్‌టైటిల్స్ కావాలి</label><label><input id="music" type="checkbox" checked> నేపథ్య సంగీతం కావాలి (ప్రస్తుతం ఎంపిక మాత్రమే)</label></section>
-<section class="panel"><h2>4. సీన్ ఎడిటర్</h2><p class="hint">ప్రతి సీన్‌లో ఒకటి లేదా ఎక్కువ పాత్రల డైలాగ్‌లు జోడించండి. ప్రతి డైలాగ్‌కు పాత్ర, వాయిస్ శైలి ఎంచుకోండి.</p><div id="scenes"></div><button id="addSceneBtn" class="secondary" type="button">＋ మరో సీన్ జోడించు</button><button id="speakAllBtn" class="blue" type="button">అన్ని డైలాగ్‌లు వినండి 🔊</button><button id="stopBtn" class="danger" type="button">వాయిస్ ఆపండి ■</button><p id="status" class="status" aria-live="polite"></p></section>
-<section class="panel"><h2>5. సబ్‌టైటిల్స్ ప్రివ్యూ</h2><p class="hint">ఎంచుకున్న మొదటి డైలాగ్ నమూనా మాత్రమే. వీడియోలో సబ్‌టైటిల్స్ ఇంకా జోడించబడవు.</p><div id="subtitlePreview" class="sub-preview">మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి.</div></section>
-<section class="panel"><h2>6. ప్రాజెక్ట్ పరీక్ష</h2><button id="testBtn" class="green" type="button">ప్రాజెక్ట్ సెట్టింగులు పరీక్షించు</button><p id="testResult" class="status" aria-live="polite"></p><div class="notice"><strong>ముఖ్యమైన గమనిక:</strong> ఇది పనిచేసే UI ప్రోటోటైప్ మాత్రమే. ఫోటో నుంచి AI వీడియో తయారీ, ముఖం స్థిరత్వం, నిజమైన lip-sync, ప్రత్యేక AI తెలుగు వాయిస్, సంగీతం కలపడం, MP4 ఎగుమతి ఇంకా కనెక్ట్ కాలేదు. వీటికి backend మరియు AI సేవ/API అవసరం.</div></section>
-<footer><p><strong>STAR MAGIC AI</strong> — Prototype build 2</p><p>ప్రాజెక్ట్ వివరాలు ఈ బ్రౌజర్‌లో సేవ్ అవుతాయి. పబ్లిక్ పరికరంలో వ్యక్తిగత ఫోటోలు లేదా కథలు ఉంచవద్దు.</p></footer>
-</main>
+:root{--bg:#0b0715;--p:#1b132b;--line:#503b70;--txt:#f7f2ff;--muted:#c6b9dc;--purple:#9868ff}*{box-sizing:border-box}body{margin:0;padding:12px;background:radial-gradient(ellipse at top,#38205e,#100923 60%,#090611);color:var(--txt);font:16px/1.55 Arial,"Noto Sans Telugu",sans-serif}main{max-width:950px;margin:auto}header{text-align:center;padding:22px 8px}.logo{font-size:clamp(29px,6vw,44px);font-weight:900;color:#eadfff;text-shadow:0 0 22px #9563ff70}.muted,.hint,footer{font-size:13px;color:var(--muted)}.pill{display:inline-block;border:1px solid #70529a;background:#24173b;border-radius:30px;padding:4px 11px;font-size:12px}.panel{background:linear-gradient(145deg,#211638,#171027);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 32px #0003}h2{font-size:19px;margin:0 0 10px;color:#eadfff}label{display:block;margin:11px 0 5px;font-weight:650}input:not([type=checkbox]),textarea,select{width:100%;padding:12px;border:1px solid #614a80;border-radius:11px;background:#100a1d;color:white;font:inherit}textarea{min-height:100px;resize:vertical}input[type=checkbox]{accent-color:var(--purple);width:18px;height:18px;vertical-align:middle}button{border:0;border-radius:11px;padding:11px 15px;margin:5px 5px 5px 0;background:linear-gradient(120deg,#8957ef,#ad62df);color:white;font-weight:700;cursor:pointer}.secondary{background:#493264}.blue{background:#245ca8}.green{background:#167b61}.danger{background:#873c58}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.preview{display:none;max-width:100%;max-height:300px;object-fit:contain;border-radius:13px;margin-top:12px}.scene{background:#130d22;border:1px solid #584071;border-radius:14px;padding:13px;margin:12px 0}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.scene-title{font-weight:800;color:#d9c5ff}.dialogue{border:1px solid #46325e;background:#1c1430;border-radius:12px;padding:12px;margin:10px 0}.status{min-height:24px;color:#d9c5ff}.notice{border-left:4px solid #e5b85c;background:#30243a;padding:12px;border-radius:8px;color:#f7e8c5}.sub{white-space:pre-wrap;background:#090611;border:1px dashed #71539a;border-radius:12px;padding:14px;text-align:center}.voice{border:1px solid #584071;border-radius:12px;padding:12px;background:#171027}@media(max-width:600px){body{padding:8px}.panel{padding:13px}.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div class="logo">✨ STAR MAGIC AI ✨</div><p>మీ ఫోటో… మీ కథ… మీ ఊహకు కొత్త రూపం!</p><p class="muted">తెలుగు కథలు • సీన్ ఎడిటర్ • పాత్రల వాయిస్ ప్రివ్యూ</p><span class="pill">ప్రోటోటైప్ — AI వీడియో సేవ ఇంకా కనెక్ట్ కాలేదు</span></header>
+<section class="panel"><h2>1. మీ ఫోటో</h2><label for="photo">రిఫరెన్స్ ఫోటో ఎంచుకోండి</label><input id="photo" type="file" accept="image/*"><img id="photoPreview" class="preview" alt="ఫోటో ప్రివ్యూ"><p class="hint">ఫోటో ఈ బ్రౌజర్‌లో మాత్రమే ప్రివ్యూ అవుతుంది; సర్వర్‌కు అప్‌లోడ్ కాదు. రిఫ్రెష్ తర్వాత మళ్లీ ఎంచుకోవాలి.</p></section>
+<section class="panel"><h2>2. మీ కథ</h2><label for="story">కథ / స్క్రిప్ట్ తెలుగులో రాయండి</label><textarea id="story" placeholder="సీన్ 1: రైల్వే స్టేషన్&#10;చిలకమ్మ: నమస్కారం! ఎలా ఉన్నారు?&#10;టింగు రాజు: నేను బాగున్నాను!&#10;&#10;సీన్ 2: ప్రయాణం&#10;చిలకమ్మ: ఈరోజు ఎక్కడికి వెళ్దాం?"></textarea><p class="hint">కొత్త సీన్‌ను “సీన్ 1:” అని, డైలాగ్‌ను “చిలకమ్మ:” లేదా “టింగు రాజు:” అని ప్రారంభించండి.</p><button id="split">కథను సీన్లుగా విభజించు</button><button id="save" class="secondary">ప్రాజెక్ట్ సేవ్ చేయి</button><button id="load" class="secondary">సేవ్ చేసిన ప్రాజెక్ట్ తెరువు</button></section>
+<section class="panel"><h2>3. వీడియో సెట్టింగులు</h2><div class="grid"><div><label for="mode">తయారీ విధానం</label><select id="mode"><option value="auto">ఆటోమేటిక్ మోడ్</option><option value="custom">కస్టమ్ మోడ్</option></select></div><div><label for="format">వీడియో పరిమాణం</label><select id="format"><option>9:16</option><option>16:9</option></select></div><div><label for="defaultVoice">డిఫాల్ట్ వాయిస్ శైలి</label><select id="defaultVoice"><option value="friendly">స్నేహపూర్వకంగా</option><option value="soft">మృదువుగా</option><option value="excited">ఉత్సాహంగా</option><option value="serious">గంభీరంగా</option></select></div><div><label for="rate">మాట్లాడే వేగం</label><select id="rate"><option value=".85">నెమ్మదిగా</option><option value="1" selected>సాధారణం</option><option value="1.1">కొంచెం వేగంగా</option></select></div></div><label><input id="subs" type="checkbox" checked> తెలుగు సబ్‌టైటిల్స్ కావాలి</label><label><input id="music" type="checkbox" checked> నేపథ్య సంగీతం కావాలి</label><p class="hint">ఇవి ప్రస్తుతం ప్రాజెక్ట్ సెట్టింగులుగా మాత్రమే సేవ్ అవుతాయి.</p></section>
+<section class="panel"><h2>4. పాత్రల వాయిస్ ఎంపిక</h2><div class="grid"><div class="voice"><strong>చిలకమ్మ — మహిళా వాయిస్</strong><p class="muted">ఎంపిక చేసిన AI ప్రొఫైల్: Gemini TTS Callirrhoe</p><span class="pill">API కనెక్షన్‌కు సిద్ధం</span></div><div class="voice"><strong>టింగు రాజు — పురుష వాయిస్</strong><p class="muted">ఎంపిక చేసిన AI ప్రొఫైల్: Gemini TTS Algenib</p><span class="pill">API కనెక్షన్‌కు సిద్ధం</span></div></div><p class="hint">ఈ వాయిస్ నిర్ణయాలు అలాగే ఉంచాం. ఇక్కడ వినిపించే నమూనా పరికరంలోని తెలుగు వాయిస్ మాత్రమే; Gemini API ఇంకా కనెక్ట్ కాలేదు.</p></section>
+<section class="panel"><h2>5. సీన్ & డైలాగ్ ఎడిటర్</h2><p class="hint">ప్రతి డైలాగ్‌కు సరైన పాత్రను ఎంచుకుని మాటలు రాయండి.</p><div id="scenes"></div><button id="add" class="secondary">＋ మరో సీన్ జోడించు</button><button id="all" class="blue">అన్ని డైలాగ్‌లు వినండి 🔊</button><button id="stop" class="danger">వాయిస్ ఆపండి ■</button><p id="status" class="status" aria-live="polite"></p></section>
+<section class="panel"><h2>6. తెలుగు సబ్‌టైటిల్స్ ప్రివ్యూ</h2><div id="subtitle" class="sub">మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి.</div><p class="hint">మొదటి డైలాగ్ నమూనా మాత్రమే; వీడియోలో ఇంకా సబ్‌టైటిల్స్ కలపబడవు.</p></section>
+<section class="panel"><h2>7. ప్రాజెక్ట్ పరీక్ష</h2><button id="test" class="green">ప్రాజెక్ట్ సెట్టింగులు పరీక్షించు</button><p id="result" class="status" aria-live="polite"></p><div class="notice"><strong>ముఖ్యమైన గమనిక:</strong> ఇది పనిచేసే UI ప్రోటోటైప్ మాత్రమే. AI వీడియో, ముఖ స్థిరత్వం, నిజమైన lip-sync, Gemini TTS ఆడియో, సంగీతం కలపడం, MP4 ఎగుమతి ఇంకా పనిచేయవు. వీటికి backend, API సేవలు, ఖర్చు/లైసెన్స్ పరిశీలన అవసరం. ఈ పేజీ ఎలాంటి చార్జీ విధించదు.</div></section>
+<section class="panel"><h2>తదుపరి నిర్మాణ దశలు</h2><p>1. Backend & భద్రమైన API కనెక్షన్</p><p>2. AI చిత్రాలు / వీడియో కదలిక మరియు ముఖ గుర్తింపు స్థిరత్వం</p><p>3. చిలకమ్మ, టింగు రాజు కోసం తెలుగు వాయిస్ & lip-sync</p><p>4. సబ్‌టైటిల్స్, సంగీతం, MP4 ఎగుమతి</p></section>
+<footer><strong>STAR MAGIC AI — Prototype build 3</strong><p>పబ్లిక్ పరికరంలో వ్యక్తిగత ఫోటోలు లేదా కథలు సేవ్ చేయవద్దు.</p></footer></main>
 <script>
-"use strict";
-const $=id=>document.getElementById(id),KEY="starMagicAIProject_v4";
-function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
-function sceneList(){return [...document.querySelectorAll(".scene")]}
-function renumber(){sceneList().forEach((s,i)=>s.querySelector(".scene-title").textContent="సీన్ "+(i+1))}
-function speakerName(card){const sel=card.querySelector(".speaker-select");return sel.value==="ఇతర పాత్ర"?(card.querySelector(".custom-speaker").value.trim()||"ఇతర పాత్ర"):sel.value}
-function addDialogue(scene,d={}){
- const card=el("div","dialogue"),head=el("div","dialogue-head"),strong=el("strong","","పాత్ర డైలాగ్"),del=el("button","danger","డైలాగ్ తొలగించు");
- del.type="button";del.onclick=()=>{card.remove();subtitle()};head.append(strong,del);
- const sl=el("label","","పాత్ర పేరు"),speaker=el("select");speaker.className="speaker-select";
- [["చిలకమ్మ","చిలకమ్మ"],["టింగు రాజు","టింగు రాజు"],["ఇతర పాత్ర","ఇతర పాత్ర"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;speaker.append(o)});
- const known=["చిలకమ్మ","టింగు రాజు"].includes(d.speaker);speaker.value=known?d.speaker:(d.speaker?"ఇతర పాత్ర":"చిలకమ్మ");
- const cl=el("label","","ఇతర పాత్ర పేరు"),custom=el("input");custom.className="custom-speaker";custom.placeholder="ఉదా: రిపోర్టర్";custom.value=d.custom||(known?"":(d.speaker||""));
- const update=()=>{const show=speaker.value==="ఇతర పాత్ర";custom.style.display=cl.style.display=show?"block":"none";subtitle()};speaker.onchange=update;custom.addEventListener("input",subtitle);update();
- const tl=el("label","","డైలాగ్"),area=el("textarea");area.className="dialogue-text";area.placeholder="ఈ పాత్ర మాట్లాడే మాటలు ఇక్కడ రాయండి";area.value=d.text||"";area.addEventListener("input",subtitle);
- const vl=el("label","","వాయిస్ శైలి"),voice=el("select");voice.className="voice-style";
- [["friendly","స్నేహపూర్వకంగా"],["soft","మృదువుగా"],["excited","ఉత్సాహంగా"],["serious","గంభీరంగా"]].forEach(([v,t])=>{const o=el("option","",t);o.value=v;voice.append(o)});
- voice.value=d.style||$("defaultVoice").value||"friendly";
- const play=el("button","blue","ఈ డైలాగ్ వినండి 🔊");play.type="button";play.onclick=()=>speak(area.value,voice.value);
- card.append(head,sl,speaker,cl,custom,tl,area,vl,voice,play);scene.querySelector(".dialogues").append(card);subtitle()
-}
-function addScene(data={}){
- const s=el("div","scene"),head=el("div","scene-head"),title=el("span","scene-title","సీన్"),actions=el("div"),add=el("button","secondary","＋ పాత్ర డైలాగ్"),del=el("button","danger","సీన్ తొలగించు"),list=el("div");list.className="dialogues";
- add.type=del.type="button";add.onclick=()=>addDialogue(s);del.onclick=()=>{s.remove();if(!sceneList().length)addScene();renumber();subtitle()};
- actions.append(add,del);head.append(title,actions);s.append(head,list);$("scenes").append(s);
- (data.dialogues&&data.dialogues.length?data.dialogues:[{}]).forEach(d=>addDialogue(s,d));renumber()
-}
-function parseStory(){
- const raw=$("story").value.trim();if(!raw){$("status").textContent="ముందుగా కథ రాయండి.";return}
- const groups=[];let current=[];const flush=()=>{if(current.length)groups.push(current);current=[]};
- const heading=/^\s*(?:సీన్|సన్నివేశం)\s*\d+\s*(?:[:：\-–—].*)?$/i;
- for(const original of raw.replace(/\r\n?/g,"\n").split("\n")){
-  const line=original.trim();if(!line)continue;if(heading.test(line)){flush();continue}
-  const m=line.match(/^([^:：]{1,30})\s*[:：]\s*(.*)$/);
-  if(m){
-   let name=m[1].trim().replace(/\s+/g," ");
-   if(/^చిలకమ్మా?$/i.test(name))name="చిలకమ్మ";
-   else if(/^టింగు\s*రాజు$/i.test(name))name="టింగు రాజు";
-   else if(/^ఇతర\s*పాత్ర$/i.test(name))name="ఇతర పాత్ర";
-   if(["చిలకమ్మ","టింగు రాజు","ఇతర పాత్ర"].includes(name))current.push({speaker:name,text:m[2].trim(),style:$("defaultVoice").value});
-   else current.push({speaker:"ఇతర పాత్ర",custom:name,text:m[2].trim(),style:$("defaultVoice").value});
-  }else if(current.length)current[current.length-1].text+=(current[current.length-1].text?"\n":"")+line;
-  else current.push({speaker:"చిలకమ్మ",text:line,style:$("defaultVoice").value});
- }
- flush();if(!groups.length)groups.push([{speaker:"చిలకమ్మ",text:raw,style:$("defaultVoice").value}]);
- $("scenes").replaceChildren();groups.forEach(dialogues=>addScene({dialogues}));$("status").textContent=groups.length+" సీన్లు సిద్ధమయ్యాయి. పాత్రల పేర్లు, మాటలు సరిచూడండి.";subtitle()
-}
-function allDialogues(){return sceneList().flatMap((s,i)=>[...s.querySelectorAll(".dialogue")].map(c=>({scene:i+1,speaker:speakerName(c),text:c.querySelector(".dialogue-text").value.trim(),style:c.querySelector(".voice-style").value})))}
-function subtitle(){const first=allDialogues().find(x=>x.text);$("subtitlePreview").textContent=!$("subtitles").checked?"సబ్‌టైటిల్స్ ఆఫ్‌లో ఉన్నాయి.":first?first.speaker+": "+first.text:"మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి."}
-function voiceConfig(style){return {friendly:[1,1],soft:[.88,1.05],excited:[1.08,1.18],serious:[.92,.88]}[style]||[1,1]}
-function speak(text,style){
- if(!text.trim()){$("status").textContent="ముందుగా డైలాగ్ రాయండి.";return}
- if(!("speechSynthesis"in window)){$("status").textContent="ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";return}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),cfg=voiceConfig(style);u.lang="te-IN";u.rate=(Number($("rate").value)||1)*cfg[0];u.pitch=cfg[1];
- u.onstart=()=>$("status").textContent="వాయిస్ ప్లే అవుతోంది…";u.onend=()=>$("status").textContent="వాయిస్ పూర్తయింది. ఇది పరికరంలోని తెలుగు వాయిస్ మాత్రమే.";u.onerror=()=>$("status").textContent="వాయిస్ ప్లే కాలేదు. పరికరంలో తెలుగు వాయిస్ సదుపాయం చూడండి.";speechSynthesis.speak(u)
-}
-function speakAll(){
- const items=allDialogues().filter(x=>x.text);if(!items.length){$("status").textContent="ముందుగా డైలాగ్‌లు రాయండి.";return}
- if(!("speechSynthesis"in window)){$("status").textContent="ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు.";return}
- speechSynthesis.cancel();let i=0;function next(){if(i>=items.length){$("status").textContent="అన్ని డైలాగ్‌ల వాయిస్ పరీక్ష పూర్తయింది.";return}
- const x=items[i++],u=new SpeechSynthesisUtterance(x.text),cfg=voiceConfig(x.style);u.lang="te-IN";u.rate=(Number($("rate").value)||1)*cfg[0];u.pitch=cfg[1];$("status").textContent="సీన్ "+x.scene+" — "+x.speaker+" వాయిస్ ప్లే అవుతోంది…";u.onend=next;u.onerror=()=>$("status").textContent="ఒక డైలాగ్ వాయిస్ ప్లే కాలేదు.";speechSynthesis.speak(u)}next()
-}
-function save(){
- const data={story:$("story").value,mode:$("mode").value,format:$("format").value,defaultVoice:$("defaultVoice").value,rate:$("rate").value,subtitles:$("subtitles").checked,music:$("music").checked,scenes:sceneList().map(s=>({dialogues:[...s.querySelectorAll(".dialogue")].map(c=>({speaker:c.querySelector(".speaker-select").value,custom:c.querySelector(".custom-speaker").value,text:c.querySelector(".dialogue-text").value,style:c.querySelector(".voice-style").value}))}))};
- try{localStorage.setItem(KEY,JSON.stringify(data));$("status").textContent="ప్రాజెక్ట్ ఈ బ్రౌజర్‌లో సేవ్ అయింది."}catch(e){$("status").textContent="ప్రాజెక్ట్ సేవ్ కాలేదు. బ్రౌజర్ స్టోరేజ్ పరిమితి ఉండవచ్చు."}
-}
-function load(){
- try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d){addScene();return}
- $("story").value=d.story||"";$("mode").value=d.mode||"auto";$("format").value=d.format||"9:16";$("defaultVoice").value=d.defaultVoice||"friendly";$("rate").value=d.rate||"1";$("subtitles").checked=d.subtitles!==false;$("music").checked=d.music!==false;
- $("scenes").replaceChildren();(d.scenes&&d.scenes.length?d.scenes:[{}]).forEach(addScene);subtitle()
- }catch(e){addScene()}
-}
-$("photo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){$("status").textContent="దయచేసి ఫోటో ఫైల్ ఎంచుకోండి.";return}
- const r=new FileReader();r.onload=()=>{$("photoPreview").src=r.result;$("photoPreview").style.display="block"};r.onerror=()=>$("status").textContent="ఫోటో ప్రివ్యూ తెరవలేకపోయింది.";r.readAsDataURL(f)});
-$("splitBtn").onclick=parseStory;$("saveBtn").onclick=save;$("addSceneBtn").onclick=()=>addScene();$("speakAllBtn").onclick=speakAll;
-$("stopBtn").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("status").textContent="వాయిస్ ఆపబడింది."};$("subtitles").onchange=subtitle;
-$("testBtn").onclick=()=>{$("testResult").textContent="పరీక్ష పూర్తయింది — సీన్లు: "+sceneList().length+" | డైలాగ్‌లు: "+allDialogues().filter(x=>x.text).length+" | ఫార్మాట్: "+$("format").value+". ఇది UI పరీక్ష మాత్రమే; వీడియో తయారు కాలేదు."};
-load();
-</script>
-</body></html>
+"use strict";const $=id=>document.getElementById(id),KEY="starMagicAIProject_v4";
+function el(t,c,x){let n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n}
+function list(){return [...document.querySelectorAll(".scene")]}function renumber(){list().forEach((s,i)=>s.querySelector(".scene-title").textContent="సీన్ "+(i+1))}
+function who(c){let v=c.querySelector(".speaker").value;return v==="ఇతర పాత్ర"?(c.querySelector(".custom").value.trim()||v):v}
+function addDialogue(s,d={}){let c=el("div","dialogue"),h=el("div","head"),b=el("strong","","పాత్ర డైలాగ్"),del=el("button","danger","తొలగించు");del.type="button";del.onclick=()=>{c.remove();preview()};h.append(b,del);
+let sl=el("label","","పాత్ర"),sp=el("select");sp.className="speaker";["చిలకమ్మ","టింగు రాజు","ఇతర పాత్ర"].forEach(v=>{let o=el("option","",v);o.value=v;sp.append(o)});sp.value=["చిలకమ్మ","టింగు రాజు"].includes(d.speaker)?d.speaker:(d.speaker?"ఇతర పాత్ర":"చిలకమ్మ");
+let cl=el("label","","ఇతర పాత్ర పేరు"),custom=el("input");custom.className="custom";custom.placeholder="ఉదా: రిపోర్టర్";custom.value=d.custom||(["చిలకమ్మ","టింగు రాజు"].includes(d.speaker)?"":d.speaker||"");
+function show(){let yes=sp.value==="ఇతర పాత్ర";cl.style.display=custom.style.display=yes?"block":"none";preview()}sp.onchange=show;custom.oninput=preview;show();
+let tl=el("label","","డైలాగ్"),ta=el("textarea");ta.className="words";ta.value=d.text||"";ta.placeholder="ఈ పాత్ర మాట్లాడే మాటలు";ta.oninput=preview;
+let vl=el("label","","వాయిస్ శైలి"),vs=el("select");vs.className="style";[["friendly","స్నేహపూర్వకంగా"],["soft","మృదువుగా"],["excited","ఉత్సాహంగా"],["serious","గంభీరంగా"]].forEach(([v,t])=>{let o=el("option","",t);o.value=v;vs.append(o)});vs.value=d.style||$("defaultVoice").value;
+let play=el("button","blue","ఈ డైలాగ్ వినండి 🔊");play.type="button";play.onclick=()=>speak(ta.value,vs.value);c.append(h,sl,sp,cl,custom,tl,ta,vl,vs,play);s.querySelector(".dialogues").append(c);preview()}
+function addScene(data={}){let s=el("div","scene"),h=el("div","head"),t=el("span","scene-title","సీన్"),actions=el("div"),a=el("button","secondary","＋ డైలాగ్"),d=el("button","danger","సీన్ తొలగించు"),ds=el("div");ds.className="dialogues";a.type=d.type="button";a.onclick=()=>addDialogue(s);d.onclick=()=>{s.remove();if(!list().length)addScene();renumber();preview()};actions.append(a,d);h.append(t,actions);s.append(h,ds);$("scenes").append(s);(data.dialogues?.length?data.dialogues:[{}]).forEach(x=>addDialogue(s,x));renumber()}
+function parse(){let raw=$("story").value.trim();if(!raw){$("status").textContent="ముందుగా కథ రాయండి.";return}let groups=[],cur=[];const flush=()=>{if(cur.length)groups.push(cur);cur=[]},heading=/^\s*(?:సీన్|సన్నివేశం)\s*\d+\s*(?:[:：\-–—].*)?$/i;
+for(let line of raw.replace(/\r\n?/g,"\n").split("\n")){line=line.trim();if(!line)continue;if(heading.test(line)){flush();continue}let m=line.match(/^([^:：]{1,30})\s*[:：]\s*(.*)$/);if(m){let n=m[1].trim().replace(/\s+/g," ");if(/^చిలకమ్మా?$/i.test(n))n="చిలకమ్మ";else if(/^టింగు\s*రాజు$/i.test(n))n="టింగు రాజు";if(!["చిలకమ్మ","టింగు రాజు","ఇతర పాత్ర"].includes(n))cur.push({speaker:"ఇతర పాత్ర",custom:n,text:m[2],style:$("defaultVoice").value});else cur.push({speaker:n,text:m[2],style:$("defaultVoice").value})}else if(cur.length)cur[cur.length-1].text+="\n"+line;else cur.push({speaker:"చిలకమ్మ",text:line,style:$("defaultVoice").value})}flush();if(!groups.length)groups=[[{speaker:"చిలకమ్మ",text:raw}]];$("scenes").replaceChildren();groups.forEach(dialogues=>addScene({dialogues}));$("status").textContent=groups.length+" సీన్లు సిద్ధమయ్యాయి. పాత్రల పేర్లు సరిచూడండి.";preview()}
+function dialogues(){return list().flatMap((s,i)=>[...s.querySelectorAll(".dialogue")].map(c=>({scene:i+1,speaker:who(c),text:c.querySelector(".words").value.trim(),style:c.querySelector(".style").value})))}
+function preview(){let x=dialogues().find(x=>x.text);$("subtitle").textContent=!$("subs").checked?"సబ్‌టైటిల్స్ ఆఫ్‌లో ఉన్నాయి.":x?x.speaker+": "+x.text:"మీ తెలుగు సబ్‌టైటిల్స్ ఇక్కడ కనిపిస్తాయి."}
+function config(s){return {friendly:[1,1],soft:[.88,1.05],excited:[1.08,1.18],serious:[.92,.88]}[s]||[1,1]}
+function speak(text,style){if(!text.trim()){$("status").textContent="ముందుగా డైలాగ్ రాయండి.";return}if(!("speechSynthesis"in window)){$("status").textContent="ఈ బ్రౌజర్‌లో వాయిస్ లేదు.";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text),c=config(style);u.lang="te-IN";u.rate=Number($("rate").value)*c[0];u.pitch=c[1];u.onstart=()=>$("status").textContent="పరికరంలోని తెలుగు వాయిస్ ప్లే అవుతోంది…";u.onend=()=>$("status").textContent="వాయిస్ ప్రివ్యూ పూర్తయింది.";u.onerror=()=>$("status").textContent="వాయిస్ ప్లే కాలేదు.";speechSynthesis.speak(u)}
+function speakAll(){let a=dialogues().filter(x=>x.text);if(!a.length){$("status").textContent="ముందుగా డైలాగ్‌లు రాయండి.";return}if(!("speechSynthesis"in window))return; speechSynthesis.cancel();let i=0;function next(){if(i===a.length){$("status").textContent="అన్ని డైలాగ్‌ల పరీక్ష పూర్తయింది.";return}let x=a[i++],u=new SpeechSynthesisUtterance(x.text),c=config(x.style);u.lang="te-IN";u.rate=Number($("rate").value)*c[0];u.pitch=c[1];$("status").textContent="సీన్ "+x.scene+" — "+x.speaker+" ప్రివ్యూ";u.onend=next;u.onerror=()=>{$("status").textContent="ఒక డైలాగ్ ప్లే కాలేదు."};speechSynthesis.speak(u)}next()}
+function data(){return {story:$("story").value,mode:$("mode").value,format:$("format").value,defaultVoice:$("defaultVoice").value,rate:$("rate").value,subtitles:$("subs").checked,music:$("music").checked,scenes:list().map(s=>({dialogues:[...s.querySelectorAll(".dialogue")].map(c=>({speaker:c.querySelector(".speaker").value,custom:c.querySelector(".custom").value,text:c.querySelector(".words").value,style:c.querySelector(".style").value}))}))}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data()));$("status").textContent="ప్రాజెక్ట్ ఈ బ్రౌజర్‌లో సేవ్ అయింది."}catch(e){$("status").textContent="సేవ్ కాలేదు; బ్రౌజర్ స్టోరేజ్ పరిమితి ఉండవచ్చు."}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d){$("scenes").replaceChildren();addScene();return} $("story").value=d.story||"";$("mode").value=d.mode||"auto";$("format").value=d.format||"9:16";$("defaultVoice").value=d.defaultVoice||"friendly";$("rate").value=d.rate||"1";$("subs").checked=d.subtitles!==false;$("music").checked=d.music!==false;$("scenes").replaceChildren();(d.scenes?.length?d.scenes:[{}]).forEach(addScene);preview()}catch(e){addScene()}}
+$("photo").onchange=e=>{let f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/"))return;let r=new FileReader();r.onload=()=>{$("photoPreview").src=r.result;$("photoPreview").style.display="block"};r.readAsDataURL(f)};
+$("split").onclick=parse;$("save").onclick=save;$("load").onclick=()=>{load();$("status").textContent="సేవ్ చేసిన ప్రాజెక్ట్ తెరవబడింది."};$("add").onclick=()=>addScene();$("all").onclick=speakAll;$("stop").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();$("status").textContent="వాయిస్ ఆపబడింది."};$("subs").onchange=preview;$("test").onclick=()=>$("result").textContent="పరీక్ష పూర్తయింది — సీన్లు: "+list().length+" | డైలాగ్‌లు: "+dialogues().filter(x=>x.text).length+" | ఫార్మాట్: "+$("format").value+". ఇది UI పరీక్ష మాత్రమే; వీడియో తయారు కాలేదు.";load();
+</script></main></body></html>
